@@ -5,6 +5,13 @@ class VoiceManager {
   private synth: SpeechSynthesis | null = null;
   private voices: SpeechSynthesisVoice[] = [];
   public isMuted: boolean = false;
+  public characterMuted: Record<CreatureId, boolean> = {
+    papa: false,
+    mama: false,
+    sibling: false,
+    baby: false,
+  };
+  private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -21,13 +28,23 @@ class VoiceManager {
     this.voices = this.synth.getVoices();
   }
 
+  public setCharacterMuted(id: CreatureId, muted: boolean) {
+    this.characterMuted[id] = muted;
+    if (muted) {
+      this.stopSpeaking();
+    }
+  }
+
   public stopSpeaking() {
+    if (this.fallbackTimer) {
+      clearTimeout(this.fallbackTimer);
+      this.fallbackTimer = null;
+    }
+    sound.setSpeechActive(false);
     if (this.synth) {
       try {
         this.synth.cancel();
-      } catch {
-        // Ignore
-      }
+      } catch {}
     }
   }
 
@@ -37,86 +54,92 @@ class VoiceManager {
     onStart?: () => void,
     onEnd?: () => void
   ) {
-    if (this.isMuted || !text.trim()) {
+    // Respect both global mute AND per-character mute!
+    if (this.isMuted || this.characterMuted[characterId] || !text.trim()) {
+      sound.setSpeechActive(false);
       if (onEnd) onEnd();
       return;
     }
 
-    // First, play a cute procedural creature vocalization chime
     const member = FAMILY_MEMBERS[characterId];
-    if (characterId === 'baby') {
-      sound.playCreatureChirp('playful_chirps');
-    } else if (characterId === 'papa') {
-      sound.playClick(220);
-    } else if (characterId === 'mama') {
-      sound.playCreatureChirp('curious_warble');
-    } else {
-      sound.playCreatureChirp('cheerful_bounce');
-    }
+    sound.setSpeechActive(true);
+    sound.playCharacterSignature(characterId);
 
-    if (!this.synth) {
-      if (onEnd) onEnd();
+    const cleanedSpeech = text.replace(/\([^)]*\)/g, '').trim();
+    if (!this.synth || !cleanedSpeech) {
+      this.fallbackTimer = setTimeout(() => {
+        sound.setSpeechActive(false);
+        if (onEnd) onEnd();
+      }, 1400);
       return;
     }
 
     try {
       this.synth.cancel();
-
-      // Strip stage directions like (giggles) or (shakes rattle) for clean speech
-      const cleanedSpeech = text.replace(/\([^)]*\)/g, '').trim();
-      if (!cleanedSpeech) {
-        if (onEnd) onEnd();
-        return;
-      }
+      if (this.fallbackTimer) clearTimeout(this.fallbackTimer);
 
       const utterance = new SpeechSynthesisUtterance(cleanedSpeech);
-
-      // Distinct voice attributes per character
       utterance.pitch = member.voicePitch;
       utterance.rate = member.voiceRate;
       utterance.volume = 0.95;
 
-      // Select matching voice gender/tone if available
       if (this.voices.length > 0) {
         if (characterId === 'papa') {
           const maleVoice = this.voices.find(
             (v) =>
-              (v.name.includes('Male') || v.name.includes('David') || v.name.includes('Daniel') || v.name.includes('Guy')) &&
+              (v.name.includes('Male') ||
+                v.name.includes('David') ||
+                v.name.includes('Daniel') ||
+                v.name.includes('Guy') ||
+                v.name.includes('Aaron')) &&
               v.lang.startsWith('en')
           );
           if (maleVoice) utterance.voice = maleVoice;
         } else if (characterId === 'mama') {
           const femaleVoice = this.voices.find(
             (v) =>
-              (v.name.includes('Female') || v.name.includes('Zira') || v.name.includes('Samantha') || v.name.includes('Google US English')) &&
+              (v.name.includes('Female') ||
+                v.name.includes('Zira') ||
+                v.name.includes('Samantha') ||
+                v.name.includes('Google US English')) &&
               v.lang.startsWith('en')
           );
           if (femaleVoice) utterance.voice = femaleVoice;
         } else if (characterId === 'sibling') {
           const youngVoice = this.voices.find(
             (v) =>
-              (v.name.includes('Victoria') || v.name.includes('Karen') || v.name.includes('Junior') || v.name.includes('en-US')) &&
+              (v.name.includes('Victoria') ||
+                v.name.includes('Karen') ||
+                v.name.includes('Tessa') ||
+                v.name.includes('en-US')) &&
               v.lang.startsWith('en')
           );
           if (youngVoice) utterance.voice = youngVoice;
         }
       }
 
+      const finish = () => {
+        if (this.fallbackTimer) {
+          clearTimeout(this.fallbackTimer);
+          this.fallbackTimer = null;
+        }
+        sound.setSpeechActive(false);
+        if (onEnd) onEnd();
+      };
+
       utterance.onstart = () => {
+        sound.setSpeechActive(true);
         if (onStart) onStart();
       };
+      utterance.onend = finish;
+      utterance.onerror = finish;
 
-      utterance.onend = () => {
-        if (onEnd) onEnd();
-      };
-
-      utterance.onerror = () => {
-        if (onEnd) onEnd();
-      };
+      // Safety fallback in case browser TTS stalls on an utterance
+      this.fallbackTimer = setTimeout(finish, Math.max(2500, cleanedSpeech.length * 85));
 
       this.synth.speak(utterance);
-    } catch (err) {
-      console.warn('Speech synthesis error:', err);
+    } catch {
+      sound.setSpeechActive(false);
       if (onEnd) onEnd();
     }
   }

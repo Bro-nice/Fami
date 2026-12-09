@@ -1,0 +1,135 @@
+import { RoomObjectId, RoomObjectState, StoryPuzzle } from '../types';
+
+export const INITIAL_ROOM_OBJECTS: Record<RoomObjectId, RoomObjectState> = {
+  bookshelf: {
+    id: 'bookshelf',
+    name: 'Oak Bookshelf',
+    x: 11,
+    y: 57,
+    statusText: 'Dusty almanacs & a brass globe',
+    clueFound: false,
+  },
+  easel: {
+    id: 'easel',
+    name: 'Art Easel',
+    x: 24,
+    y: 56,
+    statusText: 'Half-painted woodland sketch',
+    clueFound: false,
+  },
+  forest_window: {
+    id: 'forest_window',
+    name: 'Forest Window',
+    x: 37,
+    y: 53,
+    statusText: 'Songbirds perched outside the glass',
+    clueFound: false,
+  },
+  wall_clock: {
+    id: 'wall_clock',
+    name: 'Cuckoo Clock',
+    x: 56,
+    y: 53,
+    statusText: 'Hands frozen at 3:15',
+    clueFound: false,
+  },
+  tea_table: {
+    id: 'tea_table',
+    name: 'Tea Table',
+    x: 84,
+    y: 60,
+    statusText: 'Steaming chamomile pot & fern',
+    clueFound: false,
+  },
+  toy_chest: {
+    id: 'toy_chest',
+    name: 'Toy Chest',
+    x: 73,
+    y: 78,
+    statusText: 'Wooden blocks & hidden trinkets',
+    clueFound: false,
+  },
+  woven_rug: {
+    id: 'woven_rug',
+    name: 'Woven Rug',
+    x: 50,
+    y: 75,
+    statusText: 'Warm braided gathering circle',
+    clueFound: false,
+  },
+};
+
+export const STORY_PUZZLES: StoryPuzzle[] = [
+  {
+    id: 'cuckoo_clock_mystery',
+    title: 'The Stopped Cuckoo Clock',
+    category: 'Mystery',
+    premise:
+      'The carved forest clock stopped at 3:15 right before sunset! Three brass gear clues were scattered around the studio.',
+    goal: 'Inspect clues across the Bookshelf, Tea Table, and Toy Chest, then tell the family the secret gear order!',
+    cluesNeeded: 3,
+    objectClues: {
+      bookshelf: 'Almanac Note: "Smallest teal gear turns FIRST at dawn."',
+      tea_table: 'Under the saucer: "Tall golden gear turns LAST at dusk."',
+      toy_chest: 'Inside Toby’s blocks: "Crimson gear sits squarely IN THE MIDDLE."',
+    },
+    riddlePrompt: 'In what order do the three gears click into place (Teal, Crimson, Gold)?',
+    solutionKeywords: ['teal', 'crimson', 'gold'],
+    solutionAnswer: 'Teal -> Crimson -> Gold',
+    victoryLine: 'CLICK-WHIRR! The wooden cuckoo pops out singing! All 4 celebrate solving the clock mystery!',
+  },
+  {
+    id: 'forest_bird_cipher',
+    title: 'The Bluebird Leaf Cipher',
+    category: 'Cipher',
+    premise:
+      'A forest bluebird tapped a coded leaf against the windowpane. Each symbol hides a 4-word woodland password.',
+    goal: 'Decode the 4 room symbols at the Forest Window, Art Easel, Bookshelf, and Woven Rug.',
+    cluesNeeded: 3,
+    objectClues: {
+      forest_window: 'Leaf Rune #1: "Always starts with SUN."',
+      easel: 'Kiki painted Rune #2 & #3: "OAK follows SUN, then MOSS."',
+      woven_rug: 'Woven pattern tag: "Ends with SONG."',
+    },
+    riddlePrompt: 'Tell the family the 4-word forest password to send back to the bluebird!',
+    solutionKeywords: ['sun', 'oak', 'moss', 'song'],
+    solutionAnswer: 'SUN OAK MOSS SONG',
+    victoryLine: 'The bluebird outside trills the melody back! The forest cipher is cracked!',
+  },
+  {
+    id: 'acorn_feast_challenge',
+    title: 'Twilight Woodland Picnic',
+    category: 'Coordination',
+    premise:
+      'Chilly evening winds arrived early—the birds and squirrels outside need a warm picnic basket packed with 3 forest treats!',
+    goal: 'Gather Honey Tea, Golden Acorns, and Berry Muffins by coordinating all 4 family brains.',
+    cluesNeeded: 3,
+    objectClues: {
+      tea_table: 'Amara brewed steaming Honey Chamomile Tea in a thermos.',
+      toy_chest: 'Toby stashed 12 polished Golden Acorns inside his wooden box.',
+      easel: 'Kiki wrapped Berry Muffins in painted star-patterned napkins.',
+    },
+    riddlePrompt: 'Command the family to pack the basket or add one special final touch!',
+    solutionKeywords: ['pack', 'basket', 'picnic', 'acorn', 'tea', 'muffin', 'deliver', 'ready'],
+    solutionAnswer: 'Basket Packed & Delivered',
+    victoryLine: 'Hooray! A whole flock of forest birds swoops past the window cheering for the picnic!',
+  },
+  {
+    id: 'impossible_tower_paradox',
+    title: 'The Balanced Block Paradox',
+    category: 'Logic',
+    premise:
+      'Barnaby bet Kiki they cannot stack Red, Blue, and Yellow giant blocks without wobbling—following 3 strict rules!',
+    goal: 'Discover the 3 placement clues and tell the family which block goes at the BOTTOM, MIDDLE, and TOP.',
+    cluesNeeded: 3,
+    objectClues: {
+      bookshelf: 'Physics Sketch: "Blue is heaviest—it cannot sit above Yellow."',
+      easel: 'Kiki’s Rule: "Red refuses to touch the wooden floor."',
+      toy_chest: 'Toby’s Sticker: "Yellow wears the shiny star crown on TOP."',
+    },
+    riddlePrompt: 'From BOTTOM to TOP, what is the stable block stack order?',
+    solutionKeywords: ['blue', 'red', 'yellow'],
+    solutionAnswer: 'Blue (Bottom) -> Red (Middle) -> Yellow (Top)',
+    victoryLine: 'Zero wobbles! The tower stands tall while Toby crowns it with Mr. Birdy!',
+  },
+];

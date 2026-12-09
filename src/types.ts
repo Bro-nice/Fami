@@ -1,33 +1,130 @@
-export type SceneActionType = 'idle' | 'work' | 'play' | 'sleep';
+export type SceneActionType = 'idle' | 'collaborate' | 'work' | 'play' | 'sleep';
 
 export type CreatureId = 'papa' | 'mama' | 'sibling' | 'baby';
+
+export type RoomObjectId =
+  | 'bookshelf'
+  | 'easel'
+  | 'tea_table'
+  | 'forest_window'
+  | 'wall_clock'
+  | 'toy_chest'
+  | 'woven_rug';
+
+export type PropType =
+  | 'none'
+  | 'book'
+  | 'tea'
+  | 'sketchpad'
+  | 'rattle'
+  | 'bird'
+  | 'blocks'
+  | 'tool'
+  | 'broom'
+  | 'laptop'
+  | 'music'
+  | 'magnifying_glass'
+  | 'gear';
+
+export type EmotionType =
+  | 'happy'
+  | 'focused'
+  | 'caring'
+  | 'excited'
+  | 'sleepy'
+  | 'curious'
+  | 'shocked'
+  | 'dizzy'
+  | 'tickled'
+  | 'grumpy';
+
+export type PokeReactionType =
+  | 'spin_dizzy'
+  | 'tickle_laugh'
+  | 'shock_jump'
+  | 'grumpy_huff'
+  | 'boop_back'
+  | 'upside_down_flip'
+  | 'sneeze_poof';
 
 export interface CharacterInfo {
   id: CreatureId;
   name: string;
   relation: string;
+  cognitiveStyle: string;
   role: string;
-  furColor: string;
-  clothing: string;
-  traits: string;
-  specialty: string;
+  accentColor: string;
   voicePitch: number;
   voiceRate: number;
   clickGreeting: string[];
 }
 
+export interface CharacterBrainState {
+  id: CreatureId;
+  currentThought: string;
+  reasoningChain: string[];
+  observation: string;
+  goal: string;
+  targetObject: RoomObjectId;
+  interactedWith: CreatureId | null;
+  memories: string[];
+  moodLabel: string;
+  curiosity: number; // 0-100
+}
+
+export interface RoomObjectState {
+  id: RoomObjectId;
+  name: string;
+  x: number; // percentage on stage
+  y: number; // percentage on stage
+  statusText: string;
+  clueFound: boolean;
+  clueText?: string;
+}
+
+export interface StoryPuzzle {
+  id: string;
+  title: string;
+  category: 'Mystery' | 'Cipher' | 'Coordination' | 'Logic';
+  premise: string;
+  goal: string;
+  cluesNeeded: number;
+  objectClues: Partial<Record<RoomObjectId, string>>;
+  riddlePrompt: string;
+  solutionKeywords: string[];
+  solutionAnswer: string;
+  victoryLine: string;
+}
+
 export interface CharacterActivity {
   task: string;
   speech: string;
+  thought: string;
+  reasoningSteps: string[];
   mood: string;
+  prop: PropType;
+  emotion: EmotionType;
+  targetObject?: RoomObjectId;
   isTargeted: boolean;
 }
 
+export interface DialogueBeat {
+  speaker: CreatureId;
+  line: string;
+  thought?: string;
+  actionNote: string;
+  targetObject?: RoomObjectId;
+}
+
 export interface AICommandResult {
+  taskTitle: string;
   sceneAction: SceneActionType;
   primarySpeaker: CreatureId | 'family';
   summary: string;
   companionshipNote: string;
+  userQuestion: string;
+  quickReplies: string[];
+  dialogueBeats: DialogueBeat[];
   characters: {
     papa: CharacterActivity;
     mama: CharacterActivity;
@@ -35,6 +132,28 @@ export interface AICommandResult {
     baby: CharacterActivity;
   };
   soundMood: 'calm_ambient' | 'cheerful_bounce' | 'gentle_lullaby' | 'playful_chirps' | 'focus_lofi';
+  puzzleSolved?: boolean;
+}
+
+export interface BrainStepResult {
+  storyProgressNote: string;
+  discoveredObject?: RoomObjectId | null;
+  discoveredClue?: string | null;
+  interactionPair: [CreatureId, CreatureId];
+  dialogueBeats: DialogueBeat[];
+  brains: Record<
+    CreatureId,
+    {
+      thought: string;
+      reasoningSteps: string[];
+      goal: string;
+      targetObject: RoomObjectId;
+      prop: PropType;
+      emotion: EmotionType;
+      moodLabel: string;
+      memoryEntry: string;
+    }
+  >;
 }
 
 export const FAMILY_MEMBERS: Record<CreatureId, CharacterInfo> = {
@@ -42,69 +161,60 @@ export const FAMILY_MEMBERS: Record<CreatureId, CharacterInfo> = {
     id: 'papa',
     name: 'Barnaby',
     relation: 'Father',
-    role: 'Deep-Focus Anchor & Warm Craftsman',
-    furColor: 'Soft turquoise textured fur with curved horns',
-    clothing: 'Green and warm orange striped knitted sweater',
-    traits: 'Calm, patient, deeply loyal, steady breathing, loves reading and co-working',
-    specialty: 'Co-working partner, deep focus companion, anxiety grounding',
-    voicePitch: 0.65,
-    voiceRate: 0.9,
+    cognitiveStyle: 'Deductive Logic & Mechanical Analysis',
+    role: 'Steady Anchor & Puzzle Theorist',
+    accentColor: '#2dd4bf',
+    voicePitch: 0.68,
+    voiceRate: 0.92,
     clickGreeting: [
-      "I'm right here beside you. Take a steady breath—we'll get through this task together.",
-      "You're not alone in this room. Focus on one small step at a time.",
-      "Good to see you taking a moment. I'll stay right here while you work.",
+      'Hold on, I was just cross-referencing gear ratios in my head!',
+      'Watch the sweater! Need a logical angle on this mystery?',
+      'Careful—you almost made me lose my train of thought!',
     ],
   },
   mama: {
     id: 'mama',
     name: 'Amara',
     relation: 'Mother',
-    role: 'Mindful Life Coach & Empathetic Nurturer',
-    furColor: 'Gentle lavender-purple fluffy fur with horns',
-    clothing: 'Yellow patterned folk tunic with blue geometric embroidery',
-    traits: 'Intuitive, caring, celebrates small wins, reminds you to hydrate and take breaks',
-    specialty: 'Emotional support, gentle accountability, wellness check-ins',
-    voicePitch: 1.05,
-    voiceRate: 0.95,
+    cognitiveStyle: 'Pattern Synthesis & Emotional Intelligence',
+    role: 'Warm Organizer & Clue Connector',
+    accentColor: '#c084fc',
+    voicePitch: 1.06,
+    voiceRate: 0.96,
     clickGreeting: [
-      "Hello, dear! Have you had some water recently? I'm so proud of the effort you're giving.",
-      "Remember: progress is quiet and steady. You are doing so much better than you think.",
-      "Whenever you need a mindful pause, I'm right here to breathe with you.",
+      'Oh goodness! You startled me right while steeping tea!',
+      'Hehe, gentle with the horns! Did you spot a clue near the window?',
+      'Always watching out for everyone—want to join our puzzle?',
     ],
   },
   sibling: {
     id: 'sibling',
     name: 'Kiki',
     relation: 'Big Sister',
-    role: 'Creative Spark & Playful Cheerleader',
-    furColor: 'Turquoise fuzzy fur with little horns',
-    clothing: 'Colorful floral summer dress',
-    traits: 'High energy, witty, imaginative, draws doodles, breaks through brain fog',
-    specialty: 'Creative brainstorming, playful breaks, banishing boredom & loneliness',
-    voicePitch: 1.45,
-    voiceRate: 1.15,
+    cognitiveStyle: 'Lateral Creativity & Rapid Brainstorming',
+    role: 'Creative Spark & Codebreaker',
+    accentColor: '#fbbf24',
+    voicePitch: 1.42,
+    voiceRate: 1.12,
     clickGreeting: [
-      "Hey! Need an idea spark or a 2-minute stretch? I've got your back!",
-      "Wooo! You're making progress! Want me to doodle something silly for your desk?",
-      "No giving up allowed today! We're in this co-working squad together!",
+      'Boing! Haha, you caught me mid-brainstorm!',
+      'Hey! My genius sketch theory was almost complete!',
+      'Poke me again and I am putting glitter on your nose!',
     ],
   },
   baby: {
     id: 'baby',
     name: 'Toby',
     relation: 'Baby Brother',
-    role: 'Pure Joy & Stress-Relief Mascot',
-    furColor: 'Plump baby-purple fluffy fur with tiny soft horns',
-    clothing: 'Cozy blue vest and warm striped trousers',
-    traits: 'Innocent giggles, shakes wooden rattle, plays with toy bird on the woven rug',
-    specialty: 'Instant smile generator, lighthearted comic relief',
-    voicePitch: 1.85,
-    voiceRate: 1.3,
+    cognitiveStyle: 'Sensory Curiosity & Wildcard Intuition',
+    role: 'Chaotic Clue-Finder & Joy Mascot',
+    accentColor: '#818cf8',
+    voicePitch: 1.78,
+    voiceRate: 1.25,
     clickGreeting: [
-      "Giggle-goo! (Shakes wooden rattle happily at you!)",
-      "Pip-pip! (Holds out tiny wooden bird toy to share with you)",
-      "Aba-boo! (Rolls joyfully on the woven rug and giggles)",
+      'Giggle-goo! Toby found shiny!',
+      'Hehehe! Tickle monster!',
+      'Pip-pip! Birdy says hello!',
     ],
   },
 };
-
