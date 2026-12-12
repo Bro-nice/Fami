@@ -1,0 +1,17 @@
+{
+  "name": "Monster Family Studio",
+  "short_name": "MonsterFamily",
+  "description": "A living cartoon family on your desk that solves daily mysteries and keeps you focused.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#181411",
+  "theme_color": "#241c16",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

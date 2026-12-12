@@ -37,6 +37,7 @@ interface MindAndStoryDrawerProps {
   onTriggerThinkStep: () => void;
   onSelectStory: (index: number) => void;
   onSolveAttempt: (answerText: string) => void;
+  onResetStudio: () => void;
 }
 
 const CREATURES: CreatureId[] = ['papa', 'mama', 'sibling', 'baby'];
@@ -59,6 +60,7 @@ export const MindAndStoryDrawer: React.FC<MindAndStoryDrawerProps> = ({
   onTriggerThinkStep,
   onSelectStory,
   onSolveAttempt,
+  onResetStudio,
 }) => {
   const [guessInput, setGuessInput] = React.useState('');
 
@@ -204,21 +206,30 @@ export const MindAndStoryDrawer: React.FC<MindAndStoryDrawerProps> = ({
               </ol>
             </div>
 
-            {/* Current Goal & Target Room Object */}
-            <div className="flex items-center justify-between text-xs text-white/75 px-1">
+            {/* Current Goal, Curiosity & Relationship Warmth */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/75 px-1">
               <span>
                 Goal: <strong className="text-amber-100 font-medium">{activeBrain.goal}</strong>
               </span>
-              <span className="text-white/50 tabular-nums">
-                Curiosity {activeBrain.curiosity}%
+              <span className="text-white/55 tabular-nums">
+                Warmth {activeBrain.warmth}% · Pokes {activeBrain.pokeCount}
               </span>
             </div>
 
-            {/* Memory Stream */}
+            {/* Persistent Memory Stream */}
             <div className="border-t border-white/10 pt-3">
-              <div className="text-[11px] font-medium text-white/60 mb-1.5">Recent Memories</div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-medium text-white/60">Persistent Memories</span>
+                <button
+                  type="button"
+                  onClick={onResetStudio}
+                  className="text-[11px] text-white/40 hover:text-rose-300 transition-colors cursor-pointer"
+                >
+                  Reset Studio
+                </button>
+              </div>
               <ul className="space-y-1.5">
-                {activeBrain.memories.slice(0, 4).map((mem, idx) => (
+                {activeBrain.memories.slice(0, 5).map((mem, idx) => (
                   <li key={idx} className="text-[11px] text-white/75 leading-snug">
                     · {mem}
                   </li>

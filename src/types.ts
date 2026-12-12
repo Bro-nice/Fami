@@ -1,3 +1,5 @@
+export type StudioMode = 'story' | 'cowork';
+
 export type SceneActionType = 'idle' | 'collaborate' | 'work' | 'play' | 'sleep';
 
 export type CreatureId = 'papa' | 'mama' | 'sibling' | 'baby';
@@ -54,8 +56,9 @@ export interface CharacterInfo {
   cognitiveStyle: string;
   role: string;
   accentColor: string;
-  voicePitch: number;
-  voiceRate: number;
+  ttsVoice: 'Fenrir' | 'Kore' | 'Zephyr' | 'Puck';
+  ttsStyle: string;
+  babbleBaseHz: number;
   clickGreeting: string[];
 }
 
@@ -70,16 +73,21 @@ export interface CharacterBrainState {
   memories: string[];
   moodLabel: string;
   curiosity: number; // 0-100
+  warmth: number; // 0-100 relationship with user
+  pokeCount: number;
+  privateCluesKnown: string[];
 }
 
 export interface RoomObjectState {
   id: RoomObjectId;
   name: string;
-  x: number; // percentage on stage
-  y: number; // percentage on stage
+  x: number;
+  y: number;
   statusText: string;
   clueFound: boolean;
   clueText?: string;
+  collectibleLabel?: string;
+  collected?: boolean;
 }
 
 export interface StoryPuzzle {
@@ -89,11 +97,10 @@ export interface StoryPuzzle {
   premise: string;
   goal: string;
   cluesNeeded: number;
-  objectClues: Partial<Record<RoomObjectId, string>>;
+  objectClues: Partial<Record<RoomObjectId, { clue: string; itemLabel: string }>>;
   riddlePrompt: string;
-  solutionKeywords: string[];
-  solutionAnswer: string;
   victoryLine: string;
+  trophyLabel: string;
 }
 
 export interface CharacterActivity {
@@ -133,6 +140,7 @@ export interface AICommandResult {
   };
   soundMood: 'calm_ambient' | 'cheerful_bounce' | 'gentle_lullaby' | 'playful_chirps' | 'focus_lofi';
   puzzleSolved?: boolean;
+  quotaNotice?: string;
 }
 
 export interface BrainStepResult {
@@ -141,6 +149,7 @@ export interface BrainStepResult {
   discoveredClue?: string | null;
   interactionPair: [CreatureId, CreatureId];
   dialogueBeats: DialogueBeat[];
+  quotaNotice?: string;
   brains: Record<
     CreatureId,
     {
@@ -152,6 +161,7 @@ export interface BrainStepResult {
       emotion: EmotionType;
       moodLabel: string;
       memoryEntry: string;
+      publicUtterance: string;
     }
   >;
 }
@@ -164,10 +174,11 @@ export const FAMILY_MEMBERS: Record<CreatureId, CharacterInfo> = {
     cognitiveStyle: 'Deductive Logic & Mechanical Analysis',
     role: 'Steady Anchor & Puzzle Theorist',
     accentColor: '#2dd4bf',
-    voicePitch: 0.68,
-    voiceRate: 0.92,
+    ttsVoice: 'Fenrir',
+    ttsStyle: 'Warm, calm, deep fatherly storyteller',
+    babbleBaseHz: 185,
     clickGreeting: [
-      'Hold on, I was just cross-referencing gear ratios in my head!',
+      'Hold on, I was checking gear ratios in my head!',
       'Watch the sweater! Need a logical angle on this mystery?',
       'Careful—you almost made me lose my train of thought!',
     ],
@@ -179,12 +190,13 @@ export const FAMILY_MEMBERS: Record<CreatureId, CharacterInfo> = {
     cognitiveStyle: 'Pattern Synthesis & Emotional Intelligence',
     role: 'Warm Organizer & Clue Connector',
     accentColor: '#c084fc',
-    voicePitch: 1.06,
-    voiceRate: 0.96,
+    ttsVoice: 'Kore',
+    ttsStyle: 'Gentle, warm, caring motherly voice',
+    babbleBaseHz: 310,
     clickGreeting: [
       'Oh goodness! You startled me right while steeping tea!',
-      'Hehe, gentle with the horns! Did you spot a clue near the window?',
-      'Always watching out for everyone—want to join our puzzle?',
+      'Hehe, gentle with the horns! Did you spot anything near the window?',
+      'Always watching out for everyone—want to hand me a clue?',
     ],
   },
   sibling: {
@@ -194,8 +206,9 @@ export const FAMILY_MEMBERS: Record<CreatureId, CharacterInfo> = {
     cognitiveStyle: 'Lateral Creativity & Rapid Brainstorming',
     role: 'Creative Spark & Codebreaker',
     accentColor: '#fbbf24',
-    voicePitch: 1.42,
-    voiceRate: 1.12,
+    ttsVoice: 'Zephyr',
+    ttsStyle: 'Energetic, cheerful, witty teenage sister',
+    babbleBaseHz: 420,
     clickGreeting: [
       'Boing! Haha, you caught me mid-brainstorm!',
       'Hey! My genius sketch theory was almost complete!',
@@ -209,8 +222,9 @@ export const FAMILY_MEMBERS: Record<CreatureId, CharacterInfo> = {
     cognitiveStyle: 'Sensory Curiosity & Wildcard Intuition',
     role: 'Chaotic Clue-Finder & Joy Mascot',
     accentColor: '#818cf8',
-    voicePitch: 1.78,
-    voiceRate: 1.25,
+    ttsVoice: 'Puck',
+    ttsStyle: 'Playful, cute, giggly toddler',
+    babbleBaseHz: 560,
     clickGreeting: [
       'Giggle-goo! Toby found shiny!',
       'Hehehe! Tickle monster!',

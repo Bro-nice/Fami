@@ -43,6 +43,20 @@ class SoundEngine {
     }
   }
 
+  /**
+   * Resumes suspended Web Audio context when returning from background tabs
+   * (especially important on Safari / iOS WebKit).
+   */
+  public handleVisibilityChange() {
+    if (typeof document === 'undefined' || document.visibilityState !== 'visible') return;
+    if (this.ctx && this.ctx.state === 'suspended' && !this.isMuted) {
+      this.ctx.resume().catch(() => {});
+    }
+    if (!this.isMuted && this.birdsEnabled && !this.isSpeechActive) {
+      this.startForestAmbience();
+    }
+  }
+
   public setBirdsEnabled(enabled: boolean) {
     this.birdsEnabled = enabled;
     if (!enabled || this.isMuted) {
@@ -446,6 +460,70 @@ class SoundEngine {
         });
       }
     } catch {}
+  }
+
+  /**
+   * Expressive Animal-Crossing / Talking-Tom style melodic cartoon syllable voice
+   * (zero-latency fallback whenever neural TTS isn't fetched or during instant pokes)
+   */
+  public playCartoonBabble(charId: CreatureId, text: string, onDone?: () => void) {
+    if (this.isMuted) {
+      if (onDone) onDone();
+      return;
+    }
+    try {
+      this.initCtx();
+      if (!this.ctx) {
+        if (onDone) onDone();
+        return;
+      }
+
+      const now = this.ctx.currentTime;
+      const baseHz =
+        charId === 'papa' ? 165 : charId === 'mama' ? 290 : charId === 'sibling' ? 410 : 540;
+      const wave: OscillatorType = charId === 'papa' ? 'triangle' : 'sine';
+
+      const words = text.replace(/\([^)]*\)/g, '').trim().split(/\s+/).filter(Boolean);
+      const syllableCount = Math.min(9, Math.max(3, words.length));
+      const stepSec = charId === 'papa' ? 0.11 : charId === 'baby' ? 0.085 : 0.095;
+
+      for (let i = 0; i < syllableCount; i++) {
+        const t = now + i * stepSec;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        filter.type = 'lowpass';
+        filter.frequency.value = baseHz * 3.4;
+
+        const pitchVariance = 0.86 + ((i * 37 + text.charCodeAt(i % text.length)) % 32) / 100;
+        const freq = baseHz * pitchVariance;
+
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(
+          freq * (i === syllableCount - 1 && text.includes('?') ? 1.28 : 1.08),
+          t + stepSec * 0.7
+        );
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.075, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + stepSec * 0.85);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(t);
+        osc.stop(t + stepSec * 0.9);
+      }
+
+      if (onDone) {
+        setTimeout(onDone, Math.ceil(syllableCount * stepSec * 1000) + 120);
+      }
+    } catch {
+      if (onDone) onDone();
+    }
   }
 
   public playCreatureChirp(mood: string = 'playful_chirps') {

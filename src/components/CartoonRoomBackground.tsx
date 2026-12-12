@@ -7,7 +7,7 @@ interface CartoonRoomBackgroundProps {
   taskTitle?: string;
   objectStates: Record<RoomObjectId, RoomObjectState>;
   activeObjectHighlight?: RoomObjectId | null;
-  puzzleSolved?: boolean;
+  solvedStories: string[];
   onInspectObject: (objectId: RoomObjectId) => void;
 }
 
@@ -17,11 +17,16 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
   taskTitle,
   objectStates,
   activeObjectHighlight,
-  puzzleSolved,
+  solvedStories,
   onInspectObject,
 }) => {
   const isNight = sceneAction === 'sleep';
   const [hoveredObj, setHoveredObj] = useState<RoomObjectId | null>(null);
+
+  const clockSolved = solvedStories.includes('cuckoo_clock_mystery');
+  const cipherSolved = solvedStories.includes('forest_bird_cipher');
+  const picnicSolved = solvedStories.includes('acorn_feast_challenge');
+  const towerSolved = solvedStories.includes('impossible_tower_paradox');
 
   const renderObjectTooltip = (id: RoomObjectId) => {
     const obj = objectStates[id];
@@ -47,7 +52,6 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
             : 'linear-gradient(180deg, #f9eedc 0%, #efdac0 100%)',
         }}
       >
-        {/* Wainscoting Trim */}
         <div
           className="absolute inset-x-0 bottom-0 h-16 border-t-4 transition-colors duration-1000"
           style={{
@@ -82,7 +86,6 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
               : 'linear-gradient(180deg, #7dd3fc 0%, #d9f3ff 100%)',
           }}
         >
-          {/* Distant Woodland Hills & Pine Trees */}
           <svg viewBox="0 0 240 160" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
             {isNight ? (
               <>
@@ -98,26 +101,31 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
                 <ellipse cx="145" cy="52" rx="26" ry="10" fill="rgba(255,255,255,0.75)" />
               </>
             )}
-            {/* Forest Pine Silhouettes */}
             <path d="M0 160 L0 112 Q60 95 130 115 Q190 98 240 112 L240 160 Z" fill={isNight ? '#0f291e' : '#22c55e'} />
             <polygon points="35,126 52,72 69,126" fill={isNight ? '#0a1f16' : '#15803d'} />
             <polygon points="75,132 95,66 115,132" fill={isNight ? '#112e21' : '#166534'} />
             <polygon points="150,128 170,74 190,128" fill={isNight ? '#0a1f16' : '#15803d'} />
             <polygon points="196,134 214,82 232,134" fill={isNight ? '#112e21' : '#166534'} />
-            {/* Cute Songbird Perched on Sill */}
+            {/* Forest Bluebird Perched on Sill (extra friend joins when cipher solved!) */}
             <g transform="translate(132, 134)">
               <ellipse cx="0" cy="4" rx="7" ry="5" fill="#38bdf8" stroke="#2b211c" strokeWidth="1.5" />
               <circle cx="5" cy="-1" r="4" fill="#38bdf8" stroke="#2b211c" strokeWidth="1.5" />
               <polygon points="9,-2 13,0 9,2" fill="#facc15" />
             </g>
+            {cipherSolved && (
+              <g transform="translate(88, 130)">
+                <ellipse cx="0" cy="4" rx="6" ry="4.5" fill="#fbbf24" stroke="#2b211c" strokeWidth="1.4" />
+                <circle cx="4.5" cy="-1" r="3.5" fill="#fbbf24" stroke="#2b211c" strokeWidth="1.4" />
+                <polygon points="8,-2 11.5,0 8,2" fill="#ef4444" />
+              </g>
+            )}
           </svg>
-          {/* Window Crossbars */}
           <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1.5 bg-[#8b5a2b]" />
           <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 bg-[#8b5a2b]" />
         </div>
       </button>
 
-      {/* Interactive Object 2: Carved Cuckoo Clock on Wall */}
+      {/* Interactive Object 2: Carved Cuckoo Clock (physically comes alive & pops cuckoo when solved!) */}
       <button
         type="button"
         onClick={() => onInspectObject('wall_clock')}
@@ -130,25 +138,41 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
       >
         {renderObjectTooltip('wall_clock')}
         <svg viewBox="0 0 100 135" className="w-full h-auto drop-shadow-md">
-          {/* Pendulum & Chains */}
-          <line x1="40" y1="95" x2="40" y2="128" stroke="#78350f" strokeWidth="2.5" />
+          {/* Animated Pendulum when clockSolved */}
+          <g
+            style={
+              clockSolved
+                ? {
+                    transformOrigin: '40px 95px',
+                    animation: 'clockSwing 1.4s ease-in-out infinite',
+                  }
+                : undefined
+            }
+          >
+            <line x1="40" y1="95" x2="40" y2="128" stroke="#78350f" strokeWidth="2.5" />
+            <circle cx="40" cy="128" r="6" fill="#facc15" stroke="#2b211c" strokeWidth="2" />
+          </g>
           <line x1="60" y1="95" x2="60" y2="122" stroke="#78350f" strokeWidth="2.5" />
-          <circle cx="40" cy="128" r="6" fill="#facc15" stroke="#2b211c" strokeWidth="2" />
           <rect x="56" y="114" width="8" height="14" rx="2" fill="#d97706" stroke="#2b211c" strokeWidth="2" />
-          {/* Clock House */}
           <polygon points="10,42 50,8 90,42" fill="#92400e" stroke="#2b211c" strokeWidth="3" strokeLinejoin="round" />
           <rect x="18" y="42" width="64" height="56" rx="6" fill="#b45309" stroke="#2b211c" strokeWidth="3" />
-          {/* Cuckoo Door */}
-          <rect x="42" y="22" width="16" height="16" rx="4" fill={puzzleSolved ? '#fde047' : '#451a03'} stroke="#2b211c" strokeWidth="2" />
-          {/* Clock Face */}
+          <rect x="42" y="22" width="16" height="16" rx="4" fill={clockSolved ? '#fde047' : '#451a03'} stroke="#2b211c" strokeWidth="2" />
+          {/* Singing Golden Cuckoo Bird pops out when solved! */}
+          {clockSolved && (
+            <g transform="translate(50, 29)">
+              <circle cx="0" cy="0" r="6" fill="#f59e0b" stroke="#2b211c" strokeWidth="1.8" />
+              <polygon points="5,-1 10,1 5,3" fill="#ef4444" stroke="#2b211c" strokeWidth="1.2" />
+              <circle cx="2" cy="-1.5" r="1.2" fill="#2b211c" />
+            </g>
+          )}
           <circle cx="50" cy="70" r="19" fill="#fef9c3" stroke="#2b211c" strokeWidth="2.5" />
           <line x1="50" y1="70" x2="50" y2="57" stroke="#2b211c" strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="50" y1="70" x2={puzzleSolved ? '62' : '61'} y2={puzzleSolved ? '64' : '74'} stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="50" y1="70" x2={clockSolved ? '62' : '61'} y2={clockSolved ? '64' : '74'} stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" />
           <circle cx="50" cy="70" r="2.5" fill="#2b211c" />
         </svg>
       </button>
 
-      {/* Interactive Object 3: Barnaby's Oak Bookshelf (Left) */}
+      {/* Interactive Object 3: Barnaby's Oak Bookshelf */}
       <button
         type="button"
         onClick={() => onInspectObject('bookshelf')}
@@ -186,7 +210,7 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
         </svg>
       </button>
 
-      {/* Interactive Object 4: Kiki's Art Easel */}
+      {/* Interactive Object 4: Kiki's Art Easel (transforms into glowing finished woodland mural when cipher solved!) */}
       <button
         type="button"
         onClick={() => onInspectObject('easel')}
@@ -207,14 +231,34 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
           <line x1="55" y1="15" x2="22" y2="142" stroke="#92582c" strokeWidth="6" strokeLinecap="round" />
           <line x1="55" y1="15" x2="88" y2="142" stroke="#92582c" strokeWidth="6" strokeLinecap="round" />
           <line x1="55" y1="15" x2="55" y2="138" stroke="#78421b" strokeWidth="5" strokeLinecap="round" />
-          <rect x="22" y="28" width="66" height="62" rx="4" fill="#fffdf7" stroke="#2b211c" strokeWidth="2.8" />
-          <circle cx="44" cy="52" r="10" fill="#fde047" stroke="#2b211c" strokeWidth="1.8" />
-          <path d="M35 76 Q55 58 76 76" fill="none" stroke="#14b8a6" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="68" cy="46" r="5" fill="#fb7185" />
+          <rect
+            x="22"
+            y="28"
+            width="66"
+            height="62"
+            rx="4"
+            fill={cipherSolved ? '#dcfce7' : '#fffdf7'}
+            stroke="#2b211c"
+            strokeWidth="2.8"
+          />
+          {cipherSolved ? (
+            <>
+              <circle cx="70" cy="43" r="8" fill="#facc15" />
+              <polygon points="32,82 48,48 64,82" fill="#16a34a" />
+              <polygon points="52,82 68,54 82,82" fill="#15803d" />
+              <path d="M30 46 Q42 38 54 46" fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <circle cx="44" cy="52" r="10" fill="#fde047" stroke="#2b211c" strokeWidth="1.8" />
+              <path d="M35 76 Q55 58 76 76" fill="none" stroke="#14b8a6" strokeWidth="4" strokeLinecap="round" />
+              <circle cx="68" cy="46" r="5" fill="#fb7185" />
+            </>
+          )}
         </svg>
       </button>
 
-      {/* Interactive Object 5: Amara's Cozy Tea Table & Potted Fern (Right Side) */}
+      {/* Interactive Object 5: Amara's Tea Table & Fern */}
       <button
         type="button"
         onClick={() => onInspectObject('tea_table')}
@@ -279,13 +323,37 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
             <line x1="510" y1="312" x2="500" y2="410" />
             <line x1="960" y1="312" x2="1020" y2="410" />
           </g>
-          <ellipse cx="260" cy="180" rx="22" ry="6" fill="none" stroke="#4a2810" strokeWidth="1.6" />
-          <ellipse cx="890" cy="270" rx="28" ry="7" fill="none" stroke="#4a2810" strokeWidth="1.6" />
-          <ellipse cx="440" cy="360" rx="20" ry="5" fill="none" stroke="#4a2810" strokeWidth="1.6" />
         </svg>
       </div>
 
-      {/* Interactive Object 6: Toby's Wooden Toy Chest (Floor Mid-Right) */}
+      {/* Physical Studio Trophy 1: Balanced Blue-Red-Yellow Block Tower when Paradox is Solved! */}
+      {towerSolved && (
+        <svg
+          viewBox="0 0 80 120"
+          className="absolute left-[22%] bottom-[16%] w-14 sm:w-16 h-auto drop-shadow-md pointer-events-none z-10"
+        >
+          <rect x="14" y="74" width="52" height="36" rx="5" fill="#3b82f6" stroke="#2b211c" strokeWidth="3" />
+          <rect x="20" y="42" width="40" height="32" rx="4" fill="#ef4444" stroke="#2b211c" strokeWidth="3" />
+          <rect x="25" y="14" width="30" height="28" rx="4" fill="#facc15" stroke="#2b211c" strokeWidth="3" />
+          <polygon points="40,2 44,10 52,10 46,15 48,22 40,18 32,22 34,15 28,10 36,10" fill="#fde047" stroke="#2b211c" strokeWidth="1.5" />
+        </svg>
+      )}
+
+      {/* Physical Studio Trophy 2: Woodland Picnic Basket when Picnic Challenge is Solved! */}
+      {picnicSolved && (
+        <svg
+          viewBox="0 0 110 90"
+          className="absolute right-[24%] bottom-[15%] w-16 sm:w-20 h-auto drop-shadow-md pointer-events-none z-10"
+        >
+          <path d="M26 36 C26 10 84 10 84 36" fill="none" stroke="#92400e" strokeWidth="5" />
+          <rect x="16" y="34" width="78" height="44" rx="8" fill="#d97706" stroke="#2b211c" strokeWidth="3" />
+          <path d="M16 44 L94 44 L90 54 L20 54 Z" fill="#fef2f2" stroke="#2b211c" strokeWidth="2" />
+          <circle cx="38" cy="30" r="8" fill="#f43f5e" stroke="#2b211c" strokeWidth="2" />
+          <circle cx="62" cy="30" r="8" fill="#fbbf24" stroke="#2b211c" strokeWidth="2" />
+        </svg>
+      )}
+
+      {/* Interactive Object 6: Toby's Wooden Toy Chest */}
       <button
         type="button"
         onClick={() => onInspectObject('toy_chest')}
@@ -306,7 +374,6 @@ export const CartoonRoomBackground: React.FC<CartoonRoomBackgroundProps> = ({
           <rect x="10" y="28" width="90" height="48" rx="6" fill="#d97706" stroke="#2b211c" strokeWidth="3" />
           <path d="M8 28 C8 14 102 14 102 28 Z" fill="#f59e0b" stroke="#2b211c" strokeWidth="3" />
           <rect x="46" y="24" width="18" height="14" rx="3" fill="#fef08a" stroke="#2b211c" strokeWidth="2.4" />
-          {/* Peeking block */}
           <rect x="22" y="13" width="14" height="14" rx="2" fill="#ef4444" stroke="#2b211c" strokeWidth="2" transform="rotate(-12 29 20)" />
         </svg>
       </button>

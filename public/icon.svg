@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Monster Family Studio">
+  <rect width="128" height="128" rx="28" fill="#241c16" />
+  <circle cx="64" cy="68" r="38" fill="#fbbf24" fill-opacity="0.18" />
+  <path d="M26 66 L64 30 L102 66 V98 A8 8 0 0 1 94 106 H34 A8 8 0 0 1 26 98 Z" fill="#8b5e3c" stroke="#fde68a" stroke-width="3" />
+  <rect x="46" y="64" width="36" height="42" rx="14" fill="#2dd4bf" fill-opacity="0.88" stroke="#fef3c7" stroke-width="2.5" />
+  <circle cx="57" cy="80" r="3.5" fill="#181411" />
+  <circle cx="71" cy="80" r="3.5" fill="#181411" />
+  <path d="M58 90 Q64 95 70 90" fill="none" stroke="#181411" stroke-width="2.5" stroke-linecap="round" />
+  <circle cx="96" cy="30" r="5" fill="#fde68a" />
+</svg>
